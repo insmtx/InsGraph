@@ -36,6 +36,7 @@
 | --- | --- |
 | [plans/2026-12-27-corekg-embedded-graph-convergence-audit.md](./plans/2026-12-27-corekg-embedded-graph-convergence-audit.md) | CoreKG 内嵌图谱能力向 InsGraph 收敛审计（只读审计，未迁移代码） |
 | [plans/2026-12-28-corekg-graph-migration-manifest.md](./plans/2026-12-28-corekg-graph-migration-manifest.md) | CoreKG 图谱存量 → InsGraph 仓库迁移清单（资产映射、批次、验收与待决事项） |
+| [plans/2026-12-28-m0-independent-workspace-bootstrap.md](./plans/2026-12-28-m0-independent-workspace-bootstrap.md) | M0 独立仓库基线实施计划（独立 workspace、最小中立框架、CI 与 corekg 转发检查） |
 
 ## 待建目录
 
