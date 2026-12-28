@@ -4,13 +4,12 @@ InsGraph — 面向复杂知识网络的图语义管理、图计算、关系发�
 
 ## 仓库现状（先读这一节）
 
-- 当前仓库只有 `.gitignore` 与 `docs/`，尚无 `package.json`、源码或 workspace 配置；首个提交应参照同级 `../corekg` 的技术栈与工程约定建立独立产品骨架，但不是把两个产品合成一个单体，也不得创建大量空服务或空工程骨架。
+- 已建立独立 pnpm/Turborepo workspace（根 `package.json`、`pnpm-workspace.yaml`、`turbo.json`、`eslint.config.js`、`Makefile`）与基础包 `@insgraph/framework`（config / logging / id / db migrate）；业务模块按 M1 起按需落地，不创建空服务或空模块骨架，不把两个产品合成一个单体。
 - **产品关系**：采用“CoreKG 平台 + InsGraph 可选独立子产品”模式（见 `docs/decisions/2026-12-27-product-relationship.md`）。InsGraph 是 CoreKG 可选集成的独立子产品，不是 CoreKG 的内部领域模块、插件或普通 Sub Model；领域、工程、运行、数据层保持独立。集成双向可选但非对称：CoreKG 侧通过 Integration Adapter 调用 InsGraph 公开能力，InsGraph 侧通过可选 Source Adapter 接入 CoreKG 等来源。InsGraph 核心业务不依赖 CoreKG 内容模型，可独立部署并接入其他数据源。
 - **仓库形态**：InsGraph 是独立 Git 仓库（`github.com/insmtx/InsGraph`），拥有自己的文档、源码、迁移、CI 与发布；CoreKG 仓库通过 git submodule 在 `products/insgraph` 挂载本仓库，以在同一工作区内组合开发。日常协作：先在 InsGraph 仓库提交并推送，再在 CoreKG 更新 submodule 指针；本仓库必须可独立克隆、构建、测试和部署，不依赖 corekg 根 workspace/锁文件。
 - 同级 `../corekg/AGENTS.md` 与 `../corekg/docs/V3_技术栈.md` 是技术栈与工程约定的参照来源；但 **CoreKG 的产品职责与目录结构不代表 InsGraph 的职责**，不可直接照搬其知识管理模块。
-- 新增代码前先确认 `package.json` / `pnpm-workspace.yaml` / `turbo.json` 已存在；若不存在，先按 `../corekg` 的 workspace 方式建立。
 - 产品定位、能力域与建设优先级以 `docs/product/InsGraph产品架构与核心能力蓝图.md`（V1.0 已冻结）为唯一出处；技术架构以 `docs/design/V1.0_*.md` P0 文档为基线，决策与唯一出处见 `docs/decisions/2026-12-27-v1.0-baseline.md`。本文只保留摘要与链接，不复述全文。
-- 仓库目前仍无源码；新增规范或架构决策写入 `docs/`，参考 `docs/AGENTS.md` 与 `docs/README.md`。
+- 源码在 `packages/framework/`（`@insgraph/framework`）；新增规范或架构决策写入 `docs/`，参考 `docs/AGENTS.md` 与 `docs/README.md`。
 
 ## 开工前
 
