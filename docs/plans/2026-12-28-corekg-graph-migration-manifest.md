@@ -3,7 +3,20 @@
 - 日期：2026-12-28
 - 性质：迁移规划；不移动代码
 - 依据：`docs/decisions/2026-12-27-product-relationship.md`（2026-12-28 仓库形态修订）、`docs/plans/2026-12-27-corekg-embedded-graph-convergence-audit.md`、corekg `docs/decisions/2026-12-28-insgraph-independent-repo-submodule.md`
-- 基线：corekg commit `5dbd16f45`（submodule 接入）；corekg 工作树另有阶段 3 未提交改动（图搜索/探索），迁移前需先固定提交点。
+- 基线：corekg commit `292a18e44`（旧图谱阶段 0–3 已提交并冻结；阶段 4 暂停/改道，不再作为 CoreKG 开发目标）；InsGraph M0 commit `332016c`（独立 workspace、最小框架与独立 CI）。
+- 状态表：
+
+| 项 | 状态 | 基线 / 入口 |
+| --- | --- | --- |
+| V1.0 产品与架构文档 | 冻结 | `docs/decisions/2026-12-27-v1.0-baseline.md` |
+| M0 独立仓库基线 | 完成 | InsGraph `332016c`；`docs/plans/2026-12-28-m0-independent-workspace-bootstrap.md` |
+| M1 启动前置决策与实施设计 | 完成 | `docs/decisions/2026-12-28-m1-prerequisites-decisions.md`、`docs/plans/2026-12-28-m1-legacy-graph-data-migration-mapping.md`、`docs/plans/2026-12-28-m1-implementation-design.md` |
+| M1-A 独立语义存储 | 未开始（可启动） | `docs/plans/2026-12-28-m1-implementation-design.md` §2 |
+| M1-B 语义核心迁移 | 未开始（依赖 M1-A） | 同上 §3 |
+| M1-C 存量数据迁移验证 | 未开始（依赖 M1-A/B） | 同上 §4 |
+| M2 抽取与治理 | 未开始（依赖 M1） | §3 批次表 |
+| M3 证据与集成 | 未开始 | §3 批次表 |
+| M4 消费端切换 / M5 退役清理 | 未开始 | §3 批次表 |
 
 ## 1. 目标仓库布局（InsGraph 独立仓库）
 
@@ -27,7 +40,7 @@ InsGraph/
 | `packages/modules/semantic` | ~512 文件（109 src + 测试） | `packages/modules/semantic` | 以 GraphScope 替代 `namespace_id`/`knowledge_graphs` 容器；权限改自管 `Organization → Workspace → GraphScope`；删除对 CoreKG 表/权限/框架包的直接依赖；保留 EOV/Entity/Relation/Fact/Event/操作日志/修订/查询/索引能力 |
 | `packages/modules/extraction` | ~121 文件（18 src） | `packages/modules/extraction` | 输入改 `ExtractionSourceSnapshot` + CoreKG 固定版本公开 API/事件；抽取配置/本体/Prompt/模型调用自管；任务表/Outbox 迁入 InsGraph |
 | `packages/modules/curation` | ~76 文件（9 src） | `packages/modules/curation` | 与 InsGraph Candidate → Review → Published/Rejected/Archived 治理合并；固化阶段 2 发布快照/恢复/历史/禁止自审语义 |
-| `packages/modules/evidence` | ~53 文件（9 src） | 拆分：CoreKG 保留 `evidences` + Passage 通用链接；InsGraph 新增 `packages/modules/evidence` | InsGraph 只存 `EvidenceReference` 与 entity/relation/fact/event 同 Scope 关联（四张带外键表），不存原文/Passage `content`；读原文经来源系统授权 |
+| `packages/modules/evidence` | ~53 文件（9 src） | 拆分：CoreKG 保留 `evidences` + Passage 通用链接；InsGraph 新增 `packages/modules/evidence`（M1-A 先落 `EvidenceReference` 与四张同 Scope 关联表，M3 接内容来源适配） | InsGraph 只存 `EvidenceReference` 与 entity/relation/fact/event 同 Scope 关联（四张带外键表），不存原文/Passage `content`；读原文经来源系统授权 |
 | `backend/insgraph` | 33 文件 | `backend/insgraph` | 重写装配为独立产品：独立配置/数据库/迁移/认证适配/Worker/模型网关；不依赖 `backend/corekg` |
 | `backend/workers/ts` 图谱任务 | `graph.extract`/`graph.resolve`/`graph.index*` 与消费者 | `backend/workers`（InsGraph） | 移出 CoreKG worker；InsGraph 自有 jobs/Outbox/ConsumerWatermark/重试与监控 |
 | `backend/cli/insgraph` | 21 文件 | `backend/cli/insgraph` | 去掉 `@corekg/sdk`/`COREKG_BASE_URL` 回退，改用 InsGraph SDK/API |
@@ -44,16 +57,26 @@ InsGraph/
 
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
-| M0 基线冻结 | 等 corekg 当前阶段 3 未提交工作完成并提交；固定子模块指针；在 InsGraph 建独立 workspace/CI/Makefile 与最小中立框架 | InsGraph 可独立 `pnpm lint/typecheck/test/build`；corekg `make check` 不回归 |
-| M1 语义核心 | 独立库迁移 + `semantic`（GraphScope/EOV/修订/操作日志/查询/索引） | InsGraph 独立库集成测试通过；无 `@corekg/*` 依赖；无跨库查询 |
+| M0 基线冻结 | 固定 corekg 阶段 3 提交点与子模块指针；在 InsGraph 建独立 workspace/CI/Makefile 与最小中立框架 | 已完成：InsGraph 可独立 `make check`（含真实 PG 迁移测试）；corekg `make check` 不回归 |
+| M1-A 独立语义存储 | InsGraph 独立 database/migrations + tenancy/evidence/semantic 存储层：Organization/Workspace/Principal、GraphScope/Graph Data Version、Ontology/EOV/绑定、Entity/Relation/Fact/Event、修订、操作日志与幂等、四张证据关联表、真实外键/同 Scope 约束/索引 | 真实 PG 迁移与约束负向测试通过；无 `@corekg/*` 依赖；无跨库查询；契约测试覆盖领域不变量 |
+| M1-B 语义核心迁移 | 迁移旧 `semantic` 真正图谱领域能力：创建/更新/合并/拆分/撤销、别名/消歧、事实事件修订、冲突/历史查询、搜索索引；权限改 InsGraph 自管 ACL/ReadFilter；契约改 InsGraph 自有包 | 旧 capabilities 对照测试与真实 PG 集成测试通过；搜索索引可从权威数据重建；无 CoreKG 表/权限/包依赖 |
+| M1-C 存量数据迁移验证 | 按映射文档实现显式迁移程序与验证工具：旧表→新表、ID/身份/关联、修订与证据、查询结果对比、重复执行/断点恢复/失败回滚 | 预检与对账零未解释差异；重复执行安全；失败可回滚/续跑；真实旧库快照验证报告通过 |
 | M2 抽取与治理 | `extraction` + `curation` + 抽取/审核任务与 Outbox | 阶段 2 能力（run 快照/块重试/证据核验/候选发布/发布记录恢复/禁止自审）在 InsGraph 闭环 |
 | M3 证据与集成 | evidence 拆分、CoreKG 最小固定版本 API Specification、Integration Contracts、事件与最小端到端集成验证 | 9 类集成场景（重复/乱序/版本过期/断连恢复/双 Scope/分页固定版本/生命周期）通过；CoreKG 不读图谱表 |
 | M4 消费端切换 | InsGraph 前端、CLI、SDK、MCP；corekg 图谱路由改为薄代理或移除 | 前端/CLI/SDK/MCP 全部走 InsGraph API；旧流量归零 |
 | M5 退役清理 | 删除 corekg 图谱表/模块/任务/权限分支/插件门控/前端；保留兼容代理到下线条件满足；旧数据按决策迁移或重建 | 收敛审计 §5.2 退役条件逐条验收；corekg `make check` 通过 |
 
-## 4. 待决事项
+## 4. 待决事项（已定案）
 
-1. InsGraph 与原 CoreKG 的跨产品契约包发布/引用方式（独立版本化包或生成器）；不得双向 deep import。
-2. 现有 CoreKG 图谱存量数据是否迁移到 InsGraph 独立库（迁移/重建/隔离），以及切换窗口与回滚策略。
-3. CoreKG 与 InsGraph 认证适配器实现方式（沿用现有基础认证，不设计身份联邦/授权委托）。
-4. 阶段 3 在研图谱能力（图探索/检索/MCP）是完成后再整体迁移，还是停止扩展提前迁移：当前工作树未提交，迁移前必须固定提交点。
+四项均在 M1 启动前置决策中定案，唯一出处为 `docs/decisions/2026-12-28-m1-prerequisites-decisions.md`：
+
+1. 跨产品契约包发布/引用方式：按版本化契约包消费，禁止 deep import/submodule 相对导入；M1 只需 InsGraph 内部契约，跨产品包在 M3 集成前落发布流水线。
+2. 存量数据迁移与回滚：保留 CoreKG 旧库作为只读迁移来源，在 InsGraph 独立库按新模型显式迁移、核对后冻结切换；不直接复制、不保留旧表兼容层、不污染新领域模型、核对前不删除旧数据。
+3. 认证适配器：最小“认证适配器 + Principal 解析 + 本地 ACL”接口；沿用基础认证能力，不设计身份联邦、组织同步或授权委托。
+4. 旧阶段 4 能力处置：CoreKG 阶段 4 停止扩展并改道；GraphRAG 拆分归属、自动发布/合并与高级批量治理归 InsGraph Governance、图谱语义检索归 InsGraph、图谱探索可视化归 InsGraph Phase 2、CoreKG 文档检索留在 CoreKG。
+
+## 5. 相关交付物
+
+- 决策记录：`docs/decisions/2026-12-28-m1-prerequisites-decisions.md`
+- 旧库→新模型完整迁移映射：`docs/plans/2026-12-28-m1-legacy-graph-data-migration-mapping.md`
+- M1-A/M1-B/M1-C 实施设计与验收标准：`docs/plans/2026-12-28-m1-implementation-design.md`

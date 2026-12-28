@@ -28,6 +28,7 @@
 | [docs/AGENTS.md](./AGENTS.md) | 文档目录归位与维护规则 |
 | [decisions/2026-12-27-v1.0-baseline.md](./decisions/2026-12-27-v1.0-baseline.md) | V1.0 架构决策基线（冻结结论、评审修订结论、唯一出处、待办设计清单） |
 | [decisions/2026-12-27-product-relationship.md](./decisions/2026-12-27-product-relationship.md) | 产品关系正式 ADR：CoreKG 平台 + InsGraph 可选独立子产品、五层定义、双向可选非对称适配、独立部署与仓库边界 |
+| [decisions/2026-12-28-m1-prerequisites-decisions.md](./decisions/2026-12-28-m1-prerequisites-decisions.md) | M1 启动前置决策：契约包发布、存量迁移与回滚、认证适配器最小接口、旧阶段 4 能力归属 |
 | [contributing/集成测试场景.md](./contributing/集成测试场景.md) | 真实 PostgreSQL 业务级集成测试必备场景 |
 
 ## 实施与审计
@@ -37,6 +38,8 @@
 | [plans/2026-12-27-corekg-embedded-graph-convergence-audit.md](./plans/2026-12-27-corekg-embedded-graph-convergence-audit.md) | CoreKG 内嵌图谱能力向 InsGraph 收敛审计（只读审计，未迁移代码） |
 | [plans/2026-12-28-corekg-graph-migration-manifest.md](./plans/2026-12-28-corekg-graph-migration-manifest.md) | CoreKG 图谱存量 → InsGraph 仓库迁移清单（资产映射、批次、验收与待决事项） |
 | [plans/2026-12-28-m0-independent-workspace-bootstrap.md](./plans/2026-12-28-m0-independent-workspace-bootstrap.md) | M0 独立仓库基线实施计划（独立 workspace、最小中立框架、CI 与 corekg 转发检查） |
+| [plans/2026-12-28-m1-legacy-graph-data-migration-mapping.md](./plans/2026-12-28-m1-legacy-graph-data-migration-mapping.md) | 旧 CoreKG 图谱数据库 → InsGraph 新模型完整迁移映射、预检阻断、账本与对账规则（M1-C 依据） |
+| [plans/2026-12-28-m1-implementation-design.md](./plans/2026-12-28-m1-implementation-design.md) | M1-A 独立语义存储 / M1-B 语义核心迁移 / M1-C 存量数据迁移验证的实施设计、验收标准与 Go/No-Go |
 
 ## 待建目录
 

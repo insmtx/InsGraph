@@ -4,7 +4,7 @@ InsGraph — 面向复杂知识网络的图语义管理、图计算、关系发�
 
 ## 仓库现状（先读这一节）
 
-- 已建立独立 pnpm/Turborepo workspace（根 `package.json`、`pnpm-workspace.yaml`、`turbo.json`、`eslint.config.js`、`Makefile`）与基础包 `@insgraph/framework`（config / logging / id / db migrate）；业务模块按 M1 起按需落地，不创建空服务或空模块骨架，不把两个产品合成一个单体。
+- 已建立独立 pnpm/Turborepo workspace（根 `package.json`、`pnpm-workspace.yaml`、`turbo.json`、`eslint.config.js`、`Makefile`）与基础包 `@insgraph/framework`（config / logging / id / db migrate）；M0 完成于 `332016c`；M1 启动前置决策与 M1-A/B/C 实施设计已完成（见下方文档入口），下一步启动 M1-A 独立语义存储。业务模块按 M1 起按需落地，不创建空服务或空模块骨架，不把两个产品合成一个单体。
 - **产品关系**：采用“CoreKG 平台 + InsGraph 可选独立子产品”模式（见 `docs/decisions/2026-12-27-product-relationship.md`）。InsGraph 是 CoreKG 可选集成的独立子产品，不是 CoreKG 的内部领域模块、插件或普通 Sub Model；领域、工程、运行、数据层保持独立。集成双向可选但非对称：CoreKG 侧通过 Integration Adapter 调用 InsGraph 公开能力，InsGraph 侧通过可选 Source Adapter 接入 CoreKG 等来源。InsGraph 核心业务不依赖 CoreKG 内容模型，可独立部署并接入其他数据源。
 - **仓库形态**：InsGraph 是独立 Git 仓库（`github.com/insmtx/InsGraph`），拥有自己的文档、源码、迁移、CI 与发布；CoreKG 仓库通过 git submodule 在 `products/insgraph` 挂载本仓库，以在同一工作区内组合开发。日常协作：先在 InsGraph 仓库提交并推送，再在 CoreKG 更新 submodule 指针；本仓库必须可独立克隆、构建、测试和部署，不依赖 corekg 根 workspace/锁文件。
 - 同级 `../corekg/AGENTS.md` 与 `../corekg/docs/V3_技术栈.md` 是技术栈与工程约定的参照来源；但 **CoreKG 的产品职责与目录结构不代表 InsGraph 的职责**，不可直接照搬其知识管理模块。
@@ -48,6 +48,9 @@ InsGraph — 面向复杂知识网络的图语义管理、图计算、关系发�
 - 架构与能力蓝图：`docs/product/InsGraph产品架构与核心能力蓝图.md`
 - 决策基线：`docs/decisions/2026-12-27-v1.0-baseline.md`
 - 产品关系 ADR：`docs/decisions/2026-12-27-product-relationship.md`
+- M1 启动前置决策：`docs/decisions/2026-12-28-m1-prerequisites-decisions.md`
+- M1 实施设计与验收：`docs/plans/2026-12-28-m1-implementation-design.md`
+- 旧库→新模型迁移映射：`docs/plans/2026-12-28-m1-legacy-graph-data-migration-mapping.md`
 - CoreKG 图谱收敛审计：`docs/plans/2026-12-27-corekg-embedded-graph-convergence-audit.md`
 - P0 技术架构：`docs/design/V1.0_领域模型规范.md`、`V1.0_CoreKG集成契约.md`、`V1.0_集成数据契约.md`、`V1.0_图存储架构.md`、`V1.0_图查询架构.md`、`V1.0_渐进式图谱探索架构.md`
 - 集成测试场景：`docs/contributing/集成测试场景.md`
