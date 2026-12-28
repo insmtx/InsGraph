@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - packages/modules/*
+  - backend/*
+  - backend/cli/*
+  - backend/workers/*
+  - frontend/*
+
+allowBuilds:
+  esbuild: true
