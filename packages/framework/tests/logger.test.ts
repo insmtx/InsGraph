@@ -13,6 +13,16 @@ it("writes service metadata and redacts nested secrets", () => {
       password: "s3cret",
       headers: { authorization: "Bearer x" },
       nested: { token: "t" },
+      deep: {
+        a: {
+          b: {
+            "set-cookie": "sid=1",
+            apiKey: "k",
+            key_hash: "h",
+            password_hash: "ph",
+          },
+        },
+      },
       ok: "yes",
     },
     "hello",
@@ -22,5 +32,9 @@ it("writes service metadata and redacts nested secrets", () => {
   expect(line.password).toBe("[redacted]");
   expect(line.headers.authorization).toBe("[redacted]");
   expect(line.nested.token).toBe("[redacted]");
+  expect(line.deep.a.b["set-cookie"]).toBe("[redacted]");
+  expect(line.deep.a.b.apiKey).toBe("[redacted]");
+  expect(line.deep.a.b.key_hash).toBe("[redacted]");
+  expect(line.deep.a.b.password_hash).toBe("[redacted]");
   expect(line.ok).toBe("yes");
 });
