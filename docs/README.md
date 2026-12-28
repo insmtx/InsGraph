@@ -35,6 +35,7 @@
 | 文档 | 内容 |
 | --- | --- |
 | [plans/2026-12-27-corekg-embedded-graph-convergence-audit.md](./plans/2026-12-27-corekg-embedded-graph-convergence-audit.md) | CoreKG 内嵌图谱能力向 InsGraph 收敛审计（只读审计，未迁移代码） |
+| [plans/2026-12-28-corekg-graph-migration-manifest.md](./plans/2026-12-28-corekg-graph-migration-manifest.md) | CoreKG 图谱存量 → InsGraph 仓库迁移清单（资产映射、批次、验收与待决事项） |
 
 ## 待建目录
 
